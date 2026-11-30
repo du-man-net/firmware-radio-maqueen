@@ -12,7 +12,19 @@ const LINE_WALKING = 71, LINE_SPEED = 72
 const RGB_L = 11, RGB_R = 12, RGB_BLINK_N_L = 13, RGB_BLINK_G_L = 14
 const RGB_BLINK_N_R = 15, RGB_BLINK_G_R = 16, RGB_FADE_L = 17, RGB_FADE_R = 18
 
-radio.setGroup(23)
+// Seul bloc MakeCode exposé par le projet du firmware.
+//% color=#8BC34A block="Initialisation radio"
+namespace MaqueenRadioInit {
+    //% blockId=maqueen_radio_firmware_channel
+    //% block="initialiser la radio du firmware sur le canal|%channel"
+    //% channel.min=0 channel.max=255 channel.defl=23
+    //% weight=100
+    export function setChannel(channel: number = 23): void {
+        radio.setGroup(Math.constrain(channel, 0, 255))
+    }
+}
+
+MaqueenRadioInit.setChannel(23)
 radio.setTransmitPower(6)
 radio.setFrequencyBand(7)
 
@@ -154,7 +166,7 @@ function handleCommand(message: string) {
     else if (order == "GL" || order == "GR") write(order == "GL" ? RGB_BLINK_G_L : RGB_BLINK_G_R, Math.constrain(value, 1, 5))
     else if (order == "FL" || order == "FR") write(order == "FL" ? RGB_FADE_L : RGB_FADE_R, Math.constrain(value, 1, 5))
     else if (order == "BT") { write(BATTERY_SET, value); basic.pause(50); sendSensor("B", readBattery()) }
-    else if (order == "R?") sendSensor("R", readLineState())
+    else if (order == "R?" ) sendSensor("R", readLineState())
     else if (order == "U?") sendSensor("U", readUltrasonic())
     else if (order == "A0?") sendSensor("A0", read16(ADC_L))
     else if (order == "A1?") sendSensor("A1", read16(ADC_M))
